@@ -1,0 +1,1171 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>복합기 사양 비교</title>
+<meta name="description" content="캐논·교세라·브라더 복합기 81종 공식 사양 검색 및 신모델(IF) 비교 도구">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23111214%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22><path d=%22M6 9V2h12v7%22/><path d=%22M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2%22/><rect x=%226%22 y=%2214%22 width=%2212%22 height=%228%22/></svg>">
+<style>
+:root {
+  --ground: #F6F7F9;
+  --card: #FFFFFF;
+  --fill: #F3F4F6;
+  --text: #111214;
+  --quiet: #6B7078;
+  --faint: #9AA0A8;
+  --key: #000000;
+  --on-key: #FFFFFF;
+  --green: #15803D;
+  --green-bg: #DCFCE7;
+  --red: #B91C1C;
+  --red-bg: #FEE2E2;
+  --amber: #B45309;
+  --amber-bg: #FEF3C7;
+  --blue: #1D4ED8;
+  --blue-bg: #DBEAFE;
+  --diff-bg: #FEF9C3;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #101114;
+    --card: #1B1D22;
+    --fill: rgb(255 255 255 / .07);
+    --text: #F4F5F7;
+    --quiet: #B6BAC4;
+    --faint: #7E8490;
+    --key: #F4F5F7;
+    --on-key: #111214;
+    --green: #4ADE80;
+    --green-bg: rgb(74 222 128 / .15);
+    --red: #F87171;
+    --red-bg: rgb(248 113 113 / .16);
+    --amber: #FBBF24;
+    --amber-bg: rgb(251 191 36 / .16);
+    --blue: #60A5FA;
+    --blue-bg: rgb(96 165 250 / .16);
+    --diff-bg: rgb(251 191 36 / .13);
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--text);
+  font-family: Pretendard, system-ui, -apple-system, sans-serif;
+  font-variant-numeric: tabular-nums;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  -webkit-tap-highlight-color: transparent;
+}
+.wrap {
+  width: 100%;
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 18px 16px calc(96px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 2px 2px 0;
+}
+.head-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.head-pic {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+  flex: none;
+}
+.title {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.sub-count {
+  font-size: 12px;
+  color: var(--quiet);
+  margin-top: 2px;
+}
+.badge-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--quiet);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  flex: none;
+}
+
+.search-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  background: var(--card);
+  border-radius: 16px;
+  padding: 0 12px 0 14px;
+  min-height: 50px;
+}
+.search-box:focus-within {
+  box-shadow: 0 0 0 2px var(--key);
+}
+.search-icon {
+  width: 18px;
+  height: 18px;
+  color: var(--quiet);
+  flex: none;
+}
+.search-input {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 15px;
+  flex: 1;
+  min-width: 0;
+  padding: 12px 10px;
+  outline: none;
+}
+.search-input::placeholder { color: var(--faint); }
+.clear-btn {
+  appearance: none;
+  border: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  background: var(--fill);
+  color: var(--quiet);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.clear-btn.show { display: inline-flex; }
+
+.strip {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  min-width: 0;
+  padding: 2px 0;
+  scrollbar-width: none;
+}
+.strip::-webkit-scrollbar { display: none; }
+.chip {
+  appearance: none;
+  border: 0;
+  min-height: 38px;
+  padding: 0 13px;
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--quiet);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  flex: none;
+  transition: transform 120ms ease-out;
+}
+.chip:active { transform: scale(.97); }
+.chip.active {
+  background: var(--key);
+  color: var(--on-key);
+}
+
+.presets-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.sec-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--quiet);
+  padding: 0 4px;
+}
+.preset-card {
+  appearance: none;
+  border: 0;
+  text-align: left;
+  background: var(--card);
+  color: var(--text);
+  border-radius: 14px;
+  padding: 10px 14px;
+  flex: none;
+  cursor: pointer;
+  min-width: 150px;
+  transition: transform 120ms ease-out;
+}
+.preset-card:active { transform: scale(.97); }
+.preset-title {
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.preset-sub {
+  font-size: 11px;
+  color: var(--quiet);
+  margin-top: 2px;
+  white-space: nowrap;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 4px;
+  flex-wrap: wrap;
+}
+.result-info {
+  font-size: 13px;
+  color: var(--quiet);
+  font-weight: 500;
+}
+.kg-toggle {
+  appearance: none;
+  border: 0;
+  background: var(--card);
+  color: var(--quiet);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.kg-toggle.active {
+  background: var(--key);
+  color: var(--on-key);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+@media (min-width: 680px) {
+  .grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+.mcard {
+  background: var(--card);
+  border-radius: 18px;
+  padding: 14px 14px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: transform 120ms ease-out;
+}
+.mcard.selected {
+  box-shadow: 0 0 0 2px var(--key);
+}
+.mcard-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.mcard-tap {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  cursor: pointer;
+}
+.mcard-tap:active { opacity: .72; }
+.m-tags {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+.tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.tag-sale { background: var(--green-bg); color: var(--green); }
+.tag-disc { background: var(--red-bg); color: var(--red); }
+.tag-soon { background: var(--amber-bg); color: var(--amber); }
+.tag-if { background: var(--blue-bg); color: var(--blue); }
+.tag-neutral { background: var(--fill); color: var(--quiet); }
+
+.m-name {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+.m-series {
+  font-size: 12px;
+  color: var(--quiet);
+  margin-top: 2px;
+}
+.cmp-btn {
+  appearance: none;
+  border: 0;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 11px;
+  background: var(--fill);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  flex: none;
+  cursor: pointer;
+  transition: transform 120ms ease-out;
+}
+.cmp-btn:active { transform: scale(.96); }
+.cmp-btn.active {
+  background: var(--key);
+  color: var(--on-key);
+}
+.m-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  background: var(--fill);
+  border-radius: 12px;
+  padding: 8px 10px;
+}
+.metric {
+  min-width: 0;
+}
+.metric-k {
+  font-size: 11px;
+  color: var(--quiet);
+}
+.metric-v {
+  font-size: 13px;
+  font-weight: 600;
+  margin-top: 1px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.m-note {
+  font-size: 12px;
+  color: var(--quiet);
+  line-height: 1.38;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.empty {
+  background: var(--card);
+  border-radius: 18px;
+  padding: 36px 20px;
+  text-align: center;
+  color: var(--quiet);
+  font-size: 14px;
+}
+
+/* Floating compare bar */
+.dock {
+  position: fixed;
+  left: 14px;
+  right: 14px;
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  max-width: 640px;
+  margin: 0 auto;
+  background: var(--key);
+  color: var(--on-key);
+  border-radius: 18px;
+  padding: 10px 10px 10px 16px;
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  box-shadow: 0 8px 28px rgb(0 0 0 / .24);
+  z-index: 30;
+}
+.dock.show { display: flex; }
+.dock-info {
+  min-width: 0;
+  flex: 1;
+}
+.dock-title {
+  font-size: 13px;
+  font-weight: 700;
+}
+.dock-sub {
+  font-size: 11px;
+  opacity: .76;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dock-actions {
+  display: flex;
+  gap: 6px;
+  flex: none;
+}
+.dock-clear {
+  appearance: none;
+  border: 0;
+  min-height: 40px;
+  padding: 0 11px;
+  border-radius: 12px;
+  background: rgb(128 128 128 / .25);
+  color: inherit;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.dock-go {
+  appearance: none;
+  border: 0;
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 12px;
+  background: var(--on-key);
+  color: var(--key);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Modal sheets */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgb(0 0 0 / .48);
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 50;
+}
+.overlay.show { display: flex; }
+.sheet {
+  width: 100%;
+  max-width: 960px;
+  max-height: 92vh;
+  background: var(--ground);
+  color: var(--text);
+  border-radius: 24px 24px 0 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 -8px 32px rgb(0 0 0 / .2);
+}
+@media (min-width: 720px) {
+  .overlay { align-items: center; padding: 20px; }
+  .sheet { border-radius: 24px; max-height: 88vh; }
+}
+.sheet-head {
+  background: var(--card);
+  padding: 16px 16px 14px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex: none;
+}
+.sheet-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.sheet-sub {
+  font-size: 12px;
+  color: var(--quiet);
+  margin-top: 3px;
+}
+.close-btn {
+  appearance: none;
+  border: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  background: var(--fill);
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  cursor: pointer;
+}
+.sheet-body {
+  overflow-y: auto;
+  padding: 14px 16px calc(28px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.panel {
+  background: var(--card);
+  border-radius: 18px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.panel-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--quiet);
+  margin: 0;
+}
+.kv-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 5px 0;
+  font-size: 14px;
+}
+.kv-k {
+  color: var(--quiet);
+  font-size: 13px;
+  flex: none;
+  width: 108px;
+}
+.kv-v {
+  flex: 1;
+  min-width: 0;
+  text-align: right;
+  font-weight: 500;
+  line-height: 1.4;
+}
+.hl-list {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 14px;
+  line-height: 1.5;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.src-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text);
+  background: var(--fill);
+  padding: 10px 14px;
+  border-radius: 12px;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+}
+.sheet-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.primary-btn {
+  appearance: none;
+  border: 0;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 12px;
+  background: var(--key);
+  color: var(--on-key);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  flex: 1;
+}
+
+/* Compare table */
+.cmp-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 2px;
+}
+.cmp-scroll {
+  overflow-x: auto;
+  min-width: 0;
+  background: var(--card);
+  border-radius: 18px;
+}
+table.cmp {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 520px;
+  font-size: 13px;
+}
+table.cmp th, table.cmp td {
+  padding: 11px 12px;
+  text-align: left;
+  vertical-align: top;
+  line-height: 1.4;
+}
+table.cmp thead th {
+  position: sticky;
+  top: 0;
+  background: var(--card);
+  min-width: 150px;
+}
+table.cmp th.spec-col {
+  min-width: 98px;
+  width: 98px;
+  color: var(--quiet);
+  font-weight: 600;
+  background: var(--card);
+}
+table.cmp tr.diff td {
+  background: var(--diff-bg);
+}
+table.cmp tr.diff th.spec-col {
+  color: var(--text);
+  font-weight: 700;
+}
+.rm-mini {
+  appearance: none;
+  border: 0;
+  margin-top: 6px;
+  padding: 4px 8px;
+  border-radius: 7px;
+  background: var(--fill);
+  color: var(--quiet);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.glyph { width: 18px; height: 18px; flex: none; }
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="glyph-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>
+  </symbol>
+  <symbol id="glyph-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+  </symbol>
+  <symbol id="glyph-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+  </symbol>
+</svg>
+<main class="wrap">
+  <header class="head">
+    <div class="head-left">
+      <div class="head-pic" aria-hidden="true" style="display:flex;align-items:center;justify-content:center;border-radius:10px;background:var(--card);color:var(--text);"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg></div>
+      <div>
+        <h1 class="title">복합기 사양 비교</h1>
+        <div class="sub-count" id="metaSub">캐논·교세라·브라더 공식 자료 기준</div>
+      </div>
+    </div>
+    <span class="badge-pill" id="countPill">81종</span>
+  </header>
+
+  <div class="search-box">
+    <svg class="search-icon" aria-hidden="true"><use href="#glyph-search"></use></svg>
+    <input class="search-input" id="searchInput" type="search" placeholder="모델명·시리즈 검색 (예: C3322, IF C31, VFM4012i)" autocomplete="off">
+    <button type="button" class="clear-btn" id="clearSearch" aria-label="검색어 지우기">
+      <svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>
+    </button>
+  </div>
+
+  <nav class="strip" id="filterStrip" aria-label="필터">
+    <button type="button" class="chip active" data-filter="all">전체</button>
+    <button type="button" class="chip" data-filter="if">신모델(IF)</button>
+    <button type="button" class="chip" data-filter="color">컬러</button>
+    <button type="button" class="chip" data-filter="mono">흑백</button>
+    <button type="button" class="chip" data-filter="sale">판매중</button>
+    <button type="button" class="chip" data-filter="disc">단종·예정</button>
+    <button type="button" class="chip" data-filter="kyocera">교세라</button>
+    <button type="button" class="chip" data-filter="brother">브라더</button>
+  </nav>
+
+  <section class="presets-wrap" aria-label="신모델 비교 바로가기">
+    <div class="sec-label">신모델(IF) vs 기존 빠른 비교</div>
+    <div class="strip" id="presetStrip"></div>
+  </section>
+
+  <div class="toolbar">
+    <span class="result-info" id="resultInfo">81종 표시 중</span>
+    <button type="button" class="kg-toggle" id="kgToggle">정부조달(KG) 포함</button>
+  </div>
+
+  <section class="grid" id="modelGrid"></section>
+</main>
+
+<div class="dock" id="compareDock">
+  <div class="dock-info">
+    <div class="dock-title" id="dockTitle">0대 선택됨</div>
+    <div class="dock-sub" id="dockSub">최대 4대까지 나란히 비교할 수 있어요</div>
+  </div>
+  <div class="dock-actions">
+    <button type="button" class="dock-clear" id="dockClear">비우기</button>
+    <button type="button" class="dock-go" id="dockGo">비교하기</button>
+  </div>
+</div>
+
+<!-- Detail sheet -->
+<div class="overlay" id="detailOverlay" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+    <div class="sheet-head">
+      <div style="min-width:0">
+        <div class="m-tags" id="detailTags"></div>
+        <h2 class="sheet-title" id="detailTitle"></h2>
+        <div class="sheet-sub" id="detailSub"></div>
+      </div>
+      <button type="button" class="close-btn" id="detailClose" aria-label="닫기">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>
+      </button>
+    </div>
+    <div class="sheet-body" id="detailBody"></div>
+  </div>
+</div>
+
+<!-- Compare sheet -->
+<div class="overlay" id="compareOverlay" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="compareTitle">
+    <div class="sheet-head">
+      <div style="min-width:0">
+        <h2 class="sheet-title" id="compareTitle">사양 비교</h2>
+        <div class="sheet-sub" id="compareSub">다른 항목은 노란색으로 표시됩니다</div>
+      </div>
+      <button type="button" class="close-btn" id="compareClose" aria-label="닫기">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>
+      </button>
+    </div>
+    <div class="sheet-body">
+      <div class="cmp-controls">
+        <span class="result-info" id="cmpDiffInfo"></span>
+        <button type="button" class="kg-toggle" id="diffOnlyBtn">다른 점만 보기</button>
+      </div>
+      <div class="cmp-scroll">
+        <table class="cmp" id="cmpTable"></table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script>
+(function () {
+  const DATA = window.MFP_DATA || { models: [], if_presets: [], counts: {} };
+  const MODELS = DATA.models || [];
+  const MODEL_MAP = new Map(MODELS.map(m => [m.id, m]));
+
+  const SPEC_LABELS = [
+    ['speed_ppm', '인쇄·복사 속도'],
+    ['max_paper', '최대 용지'],
+    ['resolution', '해상도'],
+    ['warmup', '예열 시간'],
+    ['first_copy', '첫 장 복사'],
+    ['paper_std', '표준 급지'],
+    ['paper_max', '최대 급지'],
+    ['adf', '원고이송(ADF)'],
+    ['scan_speed', '스캔 속도'],
+    ['duplex', '자동 양면'],
+    ['memory', '메모리'],
+    ['storage', '저장장치'],
+    ['panel', '조작부'],
+    ['interface', '연결·네트워크'],
+    ['fax', '팩스'],
+    ['toner', '토너'],
+    ['size', '크기 (W×D×H)'],
+    ['weight', '무게'],
+    ['power', '소비전력']
+  ];
+
+  let activeFilter = 'all';
+  let includeKg = true;
+  let query = '';
+  let diffOnly = false;
+  let selectedIds = loadSelected();
+
+  function loadSelected() {
+    const out = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith('cmp:')) {
+        const id = k.slice(4);
+        if (MODEL_MAP.has(id)) out.push(id);
+      }
+    }
+    return out.slice(0, 4);
+  }
+  function saveToggle(id, on) {
+    if (on) localStorage.setItem('cmp:' + id, '1');
+    else localStorage.removeItem('cmp:' + id);
+  }
+  function clearAllSelected() {
+    for (const id of selectedIds) localStorage.removeItem('cmp:' + id);
+    selectedIds = [];
+  }
+
+  function norm(s) {
+    return String(s || '').toLowerCase().replace(/[\s\-_/·()]/g, '');
+  }
+  function matchQuery(m, q) {
+    if (!q) return true;
+    const nq = norm(q);
+    const bag = [
+      m.brand, m.series, m.series_type, m.model, m.color_type, m.status,
+      m.replaces, m.name_note,
+      (m.aliases || []).join(' '),
+      (m.highlights || []).join(' '),
+      m.specs && m.specs.toner,
+      m.specs && m.specs.speed_ppm
+    ].join(' ');
+    const nbag = norm(bag);
+    if (nbag.includes(nq)) return true;
+    // Allow shorthand like "if c31" or "dx c58"
+    return q.toLowerCase().trim().split(/\s+/).every(tok => nbag.includes(norm(tok)));
+  }
+
+  function statusTag(m) {
+    if (m.status === '판매중') return '<span class="tag tag-sale">판매중</span>';
+    if (m.status === '단종예정') return '<span class="tag tag-soon">단종예정</span>';
+    if (m.status === '단종') return '<span class="tag tag-disc">단종</span>';
+    return '<span class="tag tag-neutral">미확인</span>';
+  }
+  function esc(s) {
+    return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+  function shortVal(v) {
+    const s = String(v || '미확인');
+    return s.length > 26 ? s.slice(0, 26) + '…' : s;
+  }
+
+  function renderPresets() {
+    const strip = document.getElementById('presetStrip');
+    strip.innerHTML = '';
+    (DATA.if_presets || []).forEach(p => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'preset-card';
+      btn.innerHTML = '<div class="preset-title">' + esc(p.title) + '</div><div class="preset-sub">' + esc(p.sub) + '</div>';
+      btn.addEventListener('click', () => {
+        openCompare(p.ids.filter(id => MODEL_MAP.has(id)));
+      });
+      strip.appendChild(btn);
+    });
+  }
+
+  function getFiltered() {
+    return MODELS.filter(m => {
+      if (!includeKg && m.is_kg) return false;
+      if (activeFilter === 'if' && m.series_type !== '신모델(IF)') return false;
+      if (activeFilter === 'color' && m.color_type !== '컬러') return false;
+      if (activeFilter === 'mono' && m.color_type !== '흑백') return false;
+      if (activeFilter === 'sale' && m.status !== '판매중') return false;
+      if (activeFilter === 'disc' && !(m.status === '단종' || m.status === '단종예정')) return false;
+      if (activeFilter === 'kyocera' && m.brand !== 'Kyocera') return false;
+      if (activeFilter === 'brother' && m.brand !== 'Brother') return false;
+      return matchQuery(m, query);
+    });
+  }
+
+  function toggleCompare(id) {
+    const idx = selectedIds.indexOf(id);
+    if (idx >= 0) {
+      selectedIds.splice(idx, 1);
+      saveToggle(id, false);
+    } else {
+      if (selectedIds.length >= 4) {
+        const dropped = selectedIds.shift();
+        saveToggle(dropped, false);
+      }
+      selectedIds.push(id);
+      saveToggle(id, true);
+    }
+    renderGrid();
+    renderDock();
+  }
+
+  function renderDock() {
+    const dock = document.getElementById('compareDock');
+    if (selectedIds.length === 0) {
+      dock.classList.remove('show');
+      return;
+    }
+    dock.classList.add('show');
+    document.getElementById('dockTitle').textContent = selectedIds.length + '대 선택됨 (최대 4대)';
+    document.getElementById('dockSub').textContent = selectedIds.map(id => MODEL_MAP.get(id).model).join(' · ');
+    document.getElementById('dockGo').textContent = selectedIds.length >= 2 ? '나란히 비교' : '사양 보기';
+  }
+
+  function renderGrid() {
+    const list = getFiltered();
+    const grid = document.getElementById('modelGrid');
+    document.getElementById('resultInfo').textContent = list.length + '종 표시 중';
+    document.getElementById('countPill').textContent = MODELS.length + '종';
+    document.getElementById('metaSub').textContent = '캐논 ' + (DATA.counts.canon || 0) + ' · 교세라 ' + (DATA.counts.kyocera || 0) + ' · 브라더 ' + (DATA.counts.brother || 0) + ' (' + (DATA.updated_at || '') + ' 기준)';
+
+    const kgBtn = document.getElementById('kgToggle');
+    kgBtn.classList.toggle('active', includeKg);
+    kgBtn.textContent = includeKg ? '정부조달(KG) 포함 중' : '정부조달(KG) 제외됨';
+
+    if (!list.length) {
+      grid.innerHTML = '<div class="empty">조건에 맞는 복합기가 없어요. 검색어나 필터를 바꿔 보세요.</div>';
+      return;
+    }
+
+    grid.innerHTML = '';
+    list.forEach(m => {
+      const sel = selectedIds.includes(m.id);
+      const card = document.createElement('article');
+      card.className = 'mcard' + (sel ? ' selected' : '');
+
+      const tags = [statusTag(m)];
+      if (m.series_type === '신모델(IF)') tags.push('<span class="tag tag-if">신모델 IF</span>');
+      tags.push('<span class="tag tag-neutral">' + esc(m.brand) + '</span>');
+      tags.push('<span class="tag tag-neutral">' + esc(m.color_type) + '</span>');
+      if (m.is_kg) tags.push('<span class="tag tag-neutral">조달 KG</span>');
+
+      const aliasText = (m.aliases && m.aliases.length) ? ' (검색어: ' + m.aliases.join(', ') + ')' : '';
+      const hl = (m.highlights && m.highlights[0]) ? m.highlights[0] : (m.status_note || '');
+
+      const sp = m.specs || {};
+      card.innerHTML = `
+        <div class="mcard-top">
+          <button type="button" class="mcard-tap" data-open="${esc(m.id)}">
+            <div class="m-tags">${tags.join('')}</div>
+            <div class="m-name">${esc(m.model)}</div>
+            <div class="m-series">${esc(m.series)}${esc(aliasText)}</div>
+          </button>
+          <button type="button" class="cmp-btn ${sel ? 'active' : ''}" data-cmp="${esc(m.id)}">${sel ? '선택됨' : '비교'}</button>
+        </div>
+        <div class="m-metrics">
+          <div class="metric"><div class="metric-k">속도(A4)</div><div class="metric-v">${esc(shortVal(sp.speed_ppm))}</div></div>
+          <div class="metric"><div class="metric-k">최대 급지</div><div class="metric-v">${esc(shortVal(sp.paper_max))}</div></div>
+          <div class="metric"><div class="metric-k">해상도</div><div class="metric-v">${esc(shortVal(sp.resolution))}</div></div>
+        </div>
+        <div class="m-note">${esc(hl)}</div>
+      `;
+
+      card.querySelector('[data-open]').addEventListener('click', () => openDetail(m));
+      card.querySelector('[data-cmp]').addEventListener('click', () => toggleCompare(m.id));
+      grid.appendChild(card);
+    });
+  }
+
+  function openDetail(m) {
+    const tags = [statusTag(m)];
+    if (m.series_type === '신모델(IF)') tags.push('<span class="tag tag-if">신모델 IF</span>');
+    tags.push('<span class="tag tag-neutral">' + esc(m.brand) + '</span>');
+    tags.push('<span class="tag tag-neutral">' + esc(m.color_type) + '</span>');
+    if (m.release && m.release !== '미확인') tags.push('<span class="tag tag-neutral">출시 ' + esc(m.release) + '</span>');
+
+    document.getElementById('detailTags').innerHTML = tags.join('');
+    document.getElementById('detailTitle').textContent = m.model;
+    document.getElementById('detailSub').textContent = m.series + (m.aliases && m.aliases.length ? ' · 별칭: ' + m.aliases.join(', ') : '');
+
+    const body = document.getElementById('detailBody');
+    const parts = [];
+
+    if (m.status_note || m.name_note || m.replaces) {
+      let info = '<div class="panel"><h3 class="panel-title">상태 · 계보 안내</h3>';
+      if (m.status_note) info += '<div class="kv-row"><span class="kv-k">상태 근거</span><span class="kv-v">' + esc(m.status_note) + '</span></div>';
+      if (m.replaces) info += '<div class="kv-row"><span class="kv-k">후속·대체</span><span class="kv-v">' + esc(m.replaces) + '</span></div>';
+      if (m.name_note) info += '<div class="kv-row"><span class="kv-k">모델명 메모</span><span class="kv-v">' + esc(m.name_note) + '</span></div>';
+      info += '</div>';
+      parts.push(info);
+    }
+
+    if (m.diff_notes) {
+      const dn = typeof m.diff_notes === 'string' ? [m.diff_notes] : (Array.isArray(m.diff_notes) ? m.diff_notes : Object.entries(m.diff_notes).map(([k, v]) => k + ': ' + v));
+      parts.push('<div class="panel"><h3 class="panel-title">신모델 · 기존 모델 차이</h3><ul class="hl-list">' + dn.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul></div>');
+    }
+
+    if (m.highlights && m.highlights.length) {
+      parts.push('<div class="panel"><h3 class="panel-title">영업 포인트</h3><ul class="hl-list">' + m.highlights.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul></div>');
+    }
+
+    const sp = m.specs || {};
+    let specHtml = '<div class="panel"><h3 class="panel-title">전체 공식 사양</h3>';
+    SPEC_LABELS.forEach(([k, label]) => {
+      specHtml += '<div class="kv-row"><span class="kv-k">' + esc(label) + '</span><span class="kv-v">' + esc(sp[k] || '미확인') + '</span></div>';
+    });
+    specHtml += '</div>';
+    parts.push(specHtml);
+
+    if (m.source_url) {
+      parts.push('<a class="src-link" target="_blank" rel="noopener noreferrer" href="' + esc(m.source_url) + '"><svg class="glyph" aria-hidden="true"><use href="#glyph-link"></use></svg>공식 페이지 열기</a>');
+    }
+
+    const isSel = selectedIds.includes(m.id);
+    parts.push('<div class="sheet-actions"><button type="button" class="primary-btn" id="detailCmpBtn">' + (isSel ? '비교 목록에서 빼기' : '비교 목록에 담기') + '</button></div>');
+
+    body.innerHTML = parts.join('');
+    body.querySelector('#detailCmpBtn').addEventListener('click', () => {
+      toggleCompare(m.id);
+      closeOverlay('detailOverlay');
+    });
+    openOverlay('detailOverlay');
+  }
+
+  function openCompare(ids) {
+    const list = ids.map(id => MODEL_MAP.get(id)).filter(Boolean);
+    if (!list.length) return;
+    if (list.length === 1) {
+      openDetail(list[0]);
+      return;
+    }
+    window.__cmpIds = list.map(m => m.id);
+    renderCompareTable(list);
+    openOverlay('compareOverlay');
+  }
+
+  function renderCompareTable(list) {
+    const tbl = document.getElementById('cmpTable');
+    let diffCount = 0;
+    let thead = '<thead><tr><th class="spec-col">항목</th>';
+    list.forEach(m => {
+      thead += '<th>' + statusTag(m) + '<div style="margin-top:4px;font-size:14px">' + esc(m.model) + '</div><div style="font-size:11px;color:var(--quiet);font-weight:500">' + esc(m.series) + '</div><button type="button" class="rm-mini" data-rm="' + esc(m.id) + '">제외</button></th>';
+    });
+    thead += '</tr></thead>';
+
+    let tbody = '<tbody>';
+    const metaRows = [
+      ['구분', m => m.brand + ' · ' + m.color_type],
+      ['출시', m => m.release || '미확인'],
+      ['후속·대체', m => m.replaces || '—']
+    ];
+    metaRows.forEach(([label, fn]) => {
+      const vals = list.map(fn);
+      const isDiff = new Set(vals.map(norm)).size > 1;
+      if (isDiff) diffCount++;
+      if (!diffOnly || isDiff) {
+        tbody += '<tr class="' + (isDiff ? 'diff' : '') + '"><th class="spec-col">' + esc(label) + '</th>' + vals.map(v => '<td>' + esc(v) + '</td>').join('') + '</tr>';
+      }
+    });
+
+    SPEC_LABELS.forEach(([k, label]) => {
+      const vals = list.map(m => (m.specs && m.specs[k]) || '미확인');
+      const isDiff = new Set(vals.map(norm)).size > 1;
+      if (isDiff) diffCount++;
+      if (!diffOnly || isDiff) {
+        tbody += '<tr class="' + (isDiff ? 'diff' : '') + '"><th class="spec-col">' + esc(label) + '</th>' + vals.map(v => '<td>' + esc(v) + '</td>').join('') + '</tr>';
+      }
+    });
+    tbody += '</tbody>';
+
+    tbl.innerHTML = thead + tbody;
+    document.getElementById('compareSub').textContent = list.map(m => m.model).join(' vs ');
+    document.getElementById('cmpDiffInfo').textContent = '차이 있는 항목 ' + diffCount + '개';
+    const dBtn = document.getElementById('diffOnlyBtn');
+    dBtn.classList.toggle('active', diffOnly);
+    dBtn.textContent = diffOnly ? '전체 항목 보기' : '다른 점만 보기';
+
+    tbl.querySelectorAll('[data-rm]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const rid = btn.getAttribute('data-rm');
+        const next = window.__cmpIds.filter(x => x !== rid);
+        if (next.length < 2) {
+          closeOverlay('compareOverlay');
+          return;
+        }
+        window.__cmpIds = next;
+        renderCompareTable(next.map(id => MODEL_MAP.get(id)).filter(Boolean));
+      });
+    });
+  }
+
+  function openOverlay(id) {
+    const el = document.getElementById(id);
+    el.classList.add('show');
+    el.setAttribute('aria-hidden', 'false');
+  }
+  function closeOverlay(id) {
+    const el = document.getElementById(id);
+    el.classList.remove('show');
+    el.setAttribute('aria-hidden', 'true');
+  }
+
+  // Events
+  const sInput = document.getElementById('searchInput');
+  const sClear = document.getElementById('clearSearch');
+  sInput.addEventListener('input', () => {
+    query = sInput.value;
+    sClear.classList.toggle('show', query.length > 0);
+    renderGrid();
+  });
+  sClear.addEventListener('click', () => {
+    sInput.value = '';
+    query = '';
+    sClear.classList.remove('show');
+    renderGrid();
+    sInput.focus();
+  });
+
+  document.querySelectorAll('#filterStrip .chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#filterStrip .chip').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeFilter = btn.getAttribute('data-filter');
+      renderGrid();
+    });
+  });
+
+  document.getElementById('kgToggle').addEventListener('click', () => {
+    includeKg = !includeKg;
+    renderGrid();
+  });
+
+  document.getElementById('dockClear').addEventListener('click', () => {
+    clearAllSelected();
+    renderGrid();
+    renderDock();
+  });
+  document.getElementById('dockGo').addEventListener('click', () => {
+    openCompare(selectedIds);
+  });
+
+  document.getElementById('diffOnlyBtn').addEventListener('click', () => {
+    diffOnly = !diffOnly;
+    if (window.__cmpIds) {
+      renderCompareTable(window.__cmpIds.map(id => MODEL_MAP.get(id)).filter(Boolean));
+    }
+  });
+
+  document.getElementById('detailClose').addEventListener('click', () => closeOverlay('detailOverlay'));
+  document.getElementById('compareClose').addEventListener('click', () => closeOverlay('compareOverlay'));
+  document.getElementById('detailOverlay').addEventListener('click', e => {
+    if (e.target.id === 'detailOverlay') closeOverlay('detailOverlay');
+  });
+  document.getElementById('compareOverlay').addEventListener('click', e => {
+    if (e.target.id === 'compareOverlay') closeOverlay('compareOverlay');
+  });
+
+  renderPresets();
+  renderGrid();
+  renderDock();
+})();
+</script>
+</body>
+</html>
