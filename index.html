@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>복합기 사양 비교</title>
-<meta name="description" content="캐논·교세라·브라더 복합기 81종 공식 사양 검색 및 신모델(IF) 비교 도구">
+<meta name="description" content="캐논·교세라·브라더 복합기 109종 공식 사양 검색 및 원카피 판매가(부가세 별도/포함) 비교 도구">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23111214%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22><path d=%22M6 9V2h12v7%22/><path d=%22M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2%22/><rect x=%226%22 y=%2214%22 width=%2212%22 height=%228%22/></svg>">
 <style>
 :root {
@@ -404,6 +404,59 @@ table.stbl tr.sel-row td {
 .sib-dot.sale { background: var(--green); }
 .sib-dot.disc { background: var(--red); }
 .sib-dot.soon { background: var(--amber); }
+
+.price-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 11px;
+  background: var(--blue-bg);
+  color: var(--text);
+  font-size: 12px;
+  flex-wrap: wrap;
+}
+.price-bar.empty-price {
+  background: var(--fill);
+  color: var(--quiet);
+}
+.price-main {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.price-excl {
+  font-weight: 700;
+  color: var(--blue);
+}
+.price-incl {
+  font-size: 11px;
+  color: var(--quiet);
+  font-weight: 600;
+}
+.price-tag {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--card);
+  color: var(--quiet);
+  white-space: nowrap;
+}
+.sort-sel {
+  appearance: none;
+  border: 0;
+  background: var(--card);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+}
 
 .grid {
   display: grid;
@@ -848,6 +901,7 @@ table.cmp tr.diff th.spec-col {
 
   <nav class="strip" id="filterStrip" aria-label="필터">
     <button type="button" class="chip active" data-filter="all">전체</button>
+    <button type="button" class="chip" data-filter="priced">원카피 판매가</button>
     <button type="button" class="chip" data-filter="if">신모델(IF)</button>
     <button type="button" class="chip" data-filter="color">컬러</button>
     <button type="button" class="chip" data-filter="mono">흑백</button>
@@ -863,8 +917,13 @@ table.cmp tr.diff th.spec-col {
   </section>
 
   <div class="toolbar">
-    <span class="result-info" id="resultInfo">81종 표시 중</span>
+    <span class="result-info" id="resultInfo">109종 표시 중</span>
     <div class="toolbar-right">
+      <select class="sort-sel" id="sortSelect" aria-label="정렬">
+        <option value="default">기본순</option>
+        <option value="price_asc">낮은 가격순</option>
+        <option value="price_desc">높은 가격순</option>
+      </select>
       <div class="view-seg" role="group" aria-label="보기 방식">
         <button type="button" class="view-btn active" data-view="card">모델별</button>
         <button type="button" class="view-btn" data-view="series">시리즈별</button>
@@ -959,11 +1018,55 @@ table.cmp tr.diff th.spec-col {
   ];
 
   let activeFilter = 'all';
+  let sortMode = 'default';
   let viewMode = 'card';
   let includeKg = true;
   let query = '';
   let diffOnly = false;
   let selectedIds = loadSelected();
+
+  function fmtWon(n) {
+    if (n === null || n === undefined || Number.isNaN(Number(n))) return null;
+    return Number(n).toLocaleString('ko-KR') + '원';
+  }
+  function priceSortValue(m) {
+    const p = m.onecopy_price;
+    if (!p) return null;
+    if (p.price_excl_vat != null) return Number(p.price_excl_vat);
+    if (p.price_incl_vat != null) return Math.round(Number(p.price_incl_vat) / 1.1);
+    return null;
+  }
+  function priceBarHtml(m) {
+    const p = m.onecopy_price;
+    if (!p) return '';
+    const excl = fmtWon(p.price_excl_vat);
+    const incl = fmtWon(p.price_incl_vat);
+    if (!excl && !incl) {
+      return '<div class="price-bar empty-price"><span>원카피 판매가: 미표기</span><span class="price-tag">' + esc(p.price_raw || '-') + '</span></div>';
+    }
+    const basisTxt = p.vat_basis === '포함' ? '원문 포함' : (p.vat_basis === '별도' ? '원문 별도' : '확인 필요');
+    const stockTxt = p.stock_on_site ? ' · ' + esc(p.stock_on_site) : '';
+    return '<div class="price-bar">'
+      + '<div class="price-main">'
+      + (excl ? '<span class="price-excl">별도 ' + excl + '</span>' : '<span class="price-excl">별도 표기없음</span>')
+      + (incl ? '<span class="price-incl">포함 ' + incl + '</span>' : '')
+      + '</div>'
+      + '<span class="price-tag">' + basisTxt + stockTxt + '</span>'
+      + '</div>';
+  }
+  function priceExclText(m) {
+    const p = m.onecopy_price;
+    if (!p) return '포털 미등록';
+    if (p.price_excl_vat != null) return fmtWon(p.price_excl_vat);
+    if (p.price_incl_vat != null) return '미표기(원문 포함)';
+    return '미표기';
+  }
+  function priceInclText(m) {
+    const p = m.onecopy_price;
+    if (!p) return '포털 미등록';
+    if (p.price_incl_vat != null) return fmtWon(p.price_incl_vat);
+    return '미표기';
+  }
 
   function loadSelected() {
     const out = [];
@@ -1035,8 +1138,9 @@ table.cmp tr.diff th.spec-col {
   }
 
   function getFiltered() {
-    return MODELS.filter(m => {
+    const out = MODELS.filter(m => {
       if (!includeKg && m.is_kg) return false;
+      if (activeFilter === 'priced' && !m.onecopy_price) return false;
       if (activeFilter === 'if' && m.series_type !== '신모델(IF)') return false;
       if (activeFilter === 'color' && m.color_type !== '컬러') return false;
       if (activeFilter === 'mono' && m.color_type !== '흑백') return false;
@@ -1046,6 +1150,17 @@ table.cmp tr.diff th.spec-col {
       if (activeFilter === 'brother' && m.brand !== 'Brother') return false;
       return matchQuery(m, query);
     });
+    if (sortMode === 'price_asc' || sortMode === 'price_desc') {
+      out.sort((a, b) => {
+        const av = priceSortValue(a);
+        const bv = priceSortValue(b);
+        if (av == null && bv == null) return 0;
+        if (av == null) return 1;
+        if (bv == null) return -1;
+        return sortMode === 'price_asc' ? av - bv : bv - av;
+      });
+    }
+    return out;
   }
 
   function toggleCompare(id) {
@@ -1119,6 +1234,8 @@ table.cmp tr.diff th.spec-col {
           + (m.aliases && m.aliases.length ? '<div style="font-size:11px;color:var(--quiet)">별칭 ' + esc(m.aliases.join(', ')) + '</div>' : '')
           + '</td>'
           + '<td>' + statusTag(m) + '</td>'
+          + '<td style="white-space:nowrap;font-weight:600;color:var(--blue)">' + esc(priceExclText(m)) + '</td>'
+          + '<td style="white-space:nowrap;color:var(--quiet)">' + esc(priceInclText(m)) + '</td>'
           + '<td>' + esc(shortVal(sp.speed_ppm)) + '</td>'
           + '<td>' + esc(shortVal(sp.paper_max)) + '</td>'
           + '<td>' + esc(shortVal(sp.resolution)) + '</td>'
@@ -1131,7 +1248,7 @@ table.cmp tr.diff th.spec-col {
         + '<div class="scard-meta">' + metaTags.join('') + '</div></div>'
         + cmpBtnHtml
         + '</div>'
-        + '<div class="scard-scroll"><table class="stbl"><thead><tr><th>모델명</th><th>상태</th><th>속도(A4)</th><th>최대 급지</th><th>해상도</th><th></th></tr></thead><tbody>'
+        + '<div class="scard-scroll"><table class="stbl"><thead><tr><th>모델명</th><th>상태</th><th>VAT 별도</th><th>VAT 포함</th><th>속도(A4)</th><th>최대 급지</th><th>해상도</th><th></th></tr></thead><tbody>'
         + rows + '</tbody></table></div>';
 
       const scmp = card.querySelector('[data-scmp]');
@@ -1209,6 +1326,7 @@ table.cmp tr.diff th.spec-col {
           <div class="metric"><div class="metric-k">최대 급지</div><div class="metric-v">${esc(shortVal(sp.paper_max))}</div></div>
           <div class="metric"><div class="metric-k">해상도</div><div class="metric-v">${esc(shortVal(sp.resolution))}</div></div>
         </div>
+        ${priceBarHtml(m)}
         <div class="m-note">${esc(hl)}</div>
       `;
 
@@ -1231,6 +1349,18 @@ table.cmp tr.diff th.spec-col {
 
     const body = document.getElementById('detailBody');
     const parts = [];
+
+    if (m.onecopy_price) {
+      const p = m.onecopy_price;
+      let pHtml = '<div class="panel"><h3 class="panel-title">원카피 판매가 (파트너 포털 2026-12-30 기준)</h3>';
+      pHtml += '<div class="kv-row"><span class="kv-k">부가세 별도가</span><span class="kv-v" style="color:var(--blue);font-weight:700">' + esc(priceExclText(m)) + '</span></div>';
+      pHtml += '<div class="kv-row"><span class="kv-k">부가세 포함가</span><span class="kv-v" style="font-weight:700">' + esc(priceInclText(m)) + '</span></div>';
+      pHtml += '<div class="kv-row"><span class="kv-k">포털 표기 원문</span><span class="kv-v">' + esc(p.price_raw || '-') + ' (' + esc(p.vat_basis || '미표기') + ')</span></div>';
+      if (p.stock_on_site) pHtml += '<div class="kv-row"><span class="kv-k">포털 재고</span><span class="kv-v">' + esc(p.stock_on_site) + '</span></div>';
+      if (p.vat_evidence) pHtml += '<div class="kv-row"><span class="kv-k">부가세 근거</span><span class="kv-v" style="font-size:12px;color:var(--quiet)">' + esc(p.vat_evidence) + '</span></div>';
+      pHtml += '</div>';
+      parts.push(pHtml);
+    }
 
     const siblings = MODELS.filter(x => x.brand === m.brand && x.series === m.series);
     if (siblings.length >= 2) {
@@ -1324,6 +1454,8 @@ table.cmp tr.diff th.spec-col {
 
     let tbody = '<tbody>';
     const metaRows = [
+      ['판매가 (VAT 별도)', m => priceExclText(m)],
+      ['판매가 (VAT 포함)', m => priceInclText(m)],
       ['구분', m => m.brand + ' · ' + m.color_type],
       ['출시', m => m.release || '미확인'],
       ['후속·대체', m => m.replaces || '—']
@@ -1402,6 +1534,11 @@ table.cmp tr.diff th.spec-col {
       activeFilter = btn.getAttribute('data-filter');
       renderGrid();
     });
+  });
+
+  document.getElementById('sortSelect').addEventListener('change', e => {
+    sortMode = e.target.value;
+    renderGrid();
   });
 
   document.querySelectorAll('[data-view]').forEach(btn => {
