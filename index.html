@@ -254,6 +254,156 @@ body {
   background: var(--key);
   color: var(--on-key);
 }
+.view-seg {
+  display: inline-flex;
+  background: var(--card);
+  border-radius: 999px;
+  padding: 3px;
+  gap: 2px;
+}
+.view-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--quiet);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.view-btn.active {
+  background: var(--key);
+  color: var(--on-key);
+}
+.toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.series-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.scard {
+  background: var(--card);
+  border-radius: 18px;
+  overflow: hidden;
+}
+.scard-head {
+  padding: 14px 16px 10px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.scard-title {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.scard-meta {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin-top: 5px;
+}
+.series-cmp-btn {
+  appearance: none;
+  border: 0;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 10px;
+  background: var(--fill);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  flex: none;
+}
+.series-cmp-btn:active { transform: scale(.97); }
+.scard-scroll {
+  overflow-x: auto;
+  min-width: 0;
+}
+table.stbl {
+  width: 100%;
+  min-width: 520px;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+table.stbl th {
+  text-align: left;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--quiet);
+  padding: 8px 14px;
+  background: var(--fill);
+  white-space: nowrap;
+}
+table.stbl td {
+  padding: 10px 14px;
+  vertical-align: middle;
+  border-top: 1px solid var(--fill);
+}
+table.stbl tr.sel-row td {
+  background: var(--diff-bg);
+}
+.stbl-model {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  padding: 0;
+  cursor: pointer;
+}
+.stbl-model:hover { text-decoration: underline; }
+.sib-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.sib-chip {
+  appearance: none;
+  border: 0;
+  min-height: 34px;
+  padding: 0 11px;
+  border-radius: 10px;
+  background: var(--fill);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.sib-chip.current {
+  background: var(--key);
+  color: var(--on-key);
+}
+.sib-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  flex: none;
+}
+.sib-dot.sale { background: var(--green); }
+.sib-dot.disc { background: var(--red); }
+.sib-dot.soon { background: var(--amber); }
 
 .grid {
   display: grid;
@@ -714,10 +864,17 @@ table.cmp tr.diff th.spec-col {
 
   <div class="toolbar">
     <span class="result-info" id="resultInfo">81종 표시 중</span>
-    <button type="button" class="kg-toggle" id="kgToggle">정부조달(KG) 포함</button>
+    <div class="toolbar-right">
+      <div class="view-seg" role="group" aria-label="보기 방식">
+        <button type="button" class="view-btn active" data-view="card">모델별</button>
+        <button type="button" class="view-btn" data-view="series">시리즈별</button>
+      </div>
+      <button type="button" class="kg-toggle" id="kgToggle">정부조달(KG) 포함</button>
+    </div>
   </div>
 
   <section class="grid" id="modelGrid"></section>
+  <section class="series-list" id="seriesList" style="display:none"></section>
 </main>
 
 <div class="dock" id="compareDock">
@@ -802,6 +959,7 @@ table.cmp tr.diff th.spec-col {
   ];
 
   let activeFilter = 'all';
+  let viewMode = 'card';
   let includeKg = true;
   let query = '';
   let diffOnly = false;
@@ -919,16 +1077,102 @@ table.cmp tr.diff th.spec-col {
     document.getElementById('dockGo').textContent = selectedIds.length >= 2 ? '나란히 비교' : '사양 보기';
   }
 
+  function renderSeries(list) {
+    const box = document.getElementById('seriesList');
+    if (!list.length) {
+      box.innerHTML = '<div class="empty">조건에 맞는 복합기가 없어요. 검색어나 필터를 바꿔 보세요.</div>';
+      return;
+    }
+    const groups = new Map();
+    list.forEach(m => {
+      const key = m.brand + '||' + m.series;
+      if (!groups.has(key)) groups.set(key, { brand: m.brand, series: m.series, models: [] });
+      groups.get(key).models.push(m);
+    });
+    box.innerHTML = '';
+    groups.forEach(g => {
+      const ms = g.models;
+      const saleCnt = ms.filter(x => x.status === '판매중').length;
+      const discCnt = ms.filter(x => x.status === '단종' || x.status === '단종예정').length;
+      const hasIf = ms.some(x => x.series_type === '신모델(IF)');
+      const colors = Array.from(new Set(ms.map(x => x.color_type))).join('/');
+
+      const card = document.createElement('article');
+      card.className = 'scard';
+
+      const metaTags = [];
+      if (hasIf) metaTags.push('<span class="tag tag-if">신모델 IF</span>');
+      metaTags.push('<span class="tag tag-neutral">' + esc(g.brand) + ' · ' + esc(colors) + '</span>');
+      if (saleCnt) metaTags.push('<span class="tag tag-sale">판매중 ' + saleCnt + '</span>');
+      if (discCnt) metaTags.push('<span class="tag tag-disc">단종·예정 ' + discCnt + '</span>');
+
+      const cmpBtnHtml = ms.length >= 2
+        ? '<button type="button" class="series-cmp-btn" data-scmp="1">시리즈 비교 (' + Math.min(ms.length, 4) + '대)</button>'
+        : '';
+
+      let rows = '';
+      ms.forEach(m => {
+        const sp = m.specs || {};
+        const sel = selectedIds.includes(m.id);
+        rows += '<tr class="' + (sel ? 'sel-row' : '') + '">'
+          + '<td><button type="button" class="stbl-model" data-open="' + esc(m.id) + '">' + esc(m.model) + '</button>'
+          + (m.aliases && m.aliases.length ? '<div style="font-size:11px;color:var(--quiet)">별칭 ' + esc(m.aliases.join(', ')) + '</div>' : '')
+          + '</td>'
+          + '<td>' + statusTag(m) + '</td>'
+          + '<td>' + esc(shortVal(sp.speed_ppm)) + '</td>'
+          + '<td>' + esc(shortVal(sp.paper_max)) + '</td>'
+          + '<td>' + esc(shortVal(sp.resolution)) + '</td>'
+          + '<td style="text-align:right"><button type="button" class="cmp-btn ' + (sel ? 'active' : '') + '" style="min-height:32px;padding:0 10px" data-cmp="' + esc(m.id) + '">' + (sel ? '선택됨' : '비교') + '</button></td>'
+          + '</tr>';
+      });
+
+      card.innerHTML = '<div class="scard-head">'
+        + '<div style="min-width:0"><div class="scard-title">' + esc(g.series) + ' <span style="font-size:13px;color:var(--quiet);font-weight:600">' + ms.length + '종</span></div>'
+        + '<div class="scard-meta">' + metaTags.join('') + '</div></div>'
+        + cmpBtnHtml
+        + '</div>'
+        + '<div class="scard-scroll"><table class="stbl"><thead><tr><th>모델명</th><th>상태</th><th>속도(A4)</th><th>최대 급지</th><th>해상도</th><th></th></tr></thead><tbody>'
+        + rows + '</tbody></table></div>';
+
+      const scmp = card.querySelector('[data-scmp]');
+      if (scmp) {
+        scmp.addEventListener('click', () => {
+          openCompare(ms.slice(0, 4).map(x => x.id));
+        });
+      }
+      card.querySelectorAll('[data-open]').forEach(btn => {
+        btn.addEventListener('click', () => openDetail(MODEL_MAP.get(btn.getAttribute('data-open'))));
+      });
+      card.querySelectorAll('[data-cmp]').forEach(btn => {
+        btn.addEventListener('click', () => toggleCompare(btn.getAttribute('data-cmp')));
+      });
+      box.appendChild(card);
+    });
+  }
+
   function renderGrid() {
     const list = getFiltered();
     const grid = document.getElementById('modelGrid');
-    document.getElementById('resultInfo').textContent = list.length + '종 표시 중';
+    const seriesBox = document.getElementById('seriesList');
+    const sCount = new Set(list.map(m => m.brand + '||' + m.series)).size;
+    document.getElementById('resultInfo').textContent = viewMode === 'series'
+      ? sCount + '개 시리즈 · ' + list.length + '종'
+      : list.length + '종 표시 중';
     document.getElementById('countPill').textContent = MODELS.length + '종';
     document.getElementById('metaSub').textContent = '캐논 ' + (DATA.counts.canon || 0) + ' · 교세라 ' + (DATA.counts.kyocera || 0) + ' · 브라더 ' + (DATA.counts.brother || 0) + ' (' + (DATA.updated_at || '') + ' 기준)';
 
     const kgBtn = document.getElementById('kgToggle');
     kgBtn.classList.toggle('active', includeKg);
     kgBtn.textContent = includeKg ? '정부조달(KG) 포함 중' : '정부조달(KG) 제외됨';
+
+    if (viewMode === 'series') {
+      grid.style.display = 'none';
+      seriesBox.style.display = 'flex';
+      renderSeries(list);
+      return;
+    }
+    grid.style.display = 'grid';
+    seriesBox.style.display = 'none';
 
     if (!list.length) {
       grid.innerHTML = '<div class="empty">조건에 맞는 복합기가 없어요. 검색어나 필터를 바꿔 보세요.</div>';
@@ -988,6 +1232,21 @@ table.cmp tr.diff th.spec-col {
     const body = document.getElementById('detailBody');
     const parts = [];
 
+    const siblings = MODELS.filter(x => x.brand === m.brand && x.series === m.series);
+    if (siblings.length >= 2) {
+      let sibHtml = '<div class="panel"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">'
+        + '<h3 class="panel-title">같은 시리즈 한눈에 보기 (' + siblings.length + '종)</h3>'
+        + '<button type="button" class="series-cmp-btn" id="detailSibCmp">이 시리즈 비교 (' + Math.min(siblings.length, 4) + '대)</button>'
+        + '</div><div class="sib-wrap">';
+      siblings.forEach(s => {
+        const dotCls = s.status === '판매중' ? 'sale' : (s.status === '단종예정' ? 'soon' : 'disc');
+        sibHtml += '<button type="button" class="sib-chip ' + (s.id === m.id ? 'current' : '') + '" data-sib="' + esc(s.id) + '">'
+          + '<span class="sib-dot ' + dotCls + '"></span>' + esc(s.model) + '</button>';
+      });
+      sibHtml += '</div></div>';
+      parts.push(sibHtml);
+    }
+
     if (m.status_note || m.name_note || m.replaces) {
       let info = '<div class="panel"><h3 class="panel-title">상태 · 계보 안내</h3>';
       if (m.status_note) info += '<div class="kv-row"><span class="kv-k">상태 근거</span><span class="kv-v">' + esc(m.status_note) + '</span></div>';
@@ -1022,6 +1281,19 @@ table.cmp tr.diff th.spec-col {
     parts.push('<div class="sheet-actions"><button type="button" class="primary-btn" id="detailCmpBtn">' + (isSel ? '비교 목록에서 빼기' : '비교 목록에 담기') + '</button></div>');
 
     body.innerHTML = parts.join('');
+    const sibCmp = body.querySelector('#detailSibCmp');
+    if (sibCmp) {
+      sibCmp.addEventListener('click', () => {
+        closeOverlay('detailOverlay');
+        openCompare(siblings.slice(0, 4).map(x => x.id));
+      });
+    }
+    body.querySelectorAll('[data-sib]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = MODEL_MAP.get(btn.getAttribute('data-sib'));
+        if (target && target.id !== m.id) openDetail(target);
+      });
+    });
     body.querySelector('#detailCmpBtn').addEventListener('click', () => {
       toggleCompare(m.id);
       closeOverlay('detailOverlay');
@@ -1128,6 +1400,15 @@ table.cmp tr.diff th.spec-col {
       document.querySelectorAll('#filterStrip .chip').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       activeFilter = btn.getAttribute('data-filter');
+      renderGrid();
+    });
+  });
+
+  document.querySelectorAll('[data-view]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-view]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      viewMode = btn.getAttribute('data-view');
       renderGrid();
     });
   });
